@@ -96,9 +96,12 @@ override_dh_auto_install-arch:
 		cp "$(CURDIR)/$$file" "$$hdst/$$file"; \
 	done; \
 	cd "$(BUILD_DIR)"; \
-	CC="$(CROSS_COMPILE)clang" \
-	LLVM=1 \
-	LLVM_IAS=0 \
+	# install-extmod-build rebuilds the Kbuild host tools (fixdep, modpost)
+	# with CC so they become target binaries for the installed system. The
+	# cross clang is not in the build deps (only native clang:amd64 and the
+	# cross gcc), so use the cross gcc here; Kbuild's clang --target fallback
+	# does not apply because the script sets HOSTCC="$CC" directly.
+	CC="$(CROSS_COMPILE)gcc" \
 	HOSTCC=cc \
 	MAKE="$(MAKE)" \
 	SRCARCH="$(ARCH)" \
