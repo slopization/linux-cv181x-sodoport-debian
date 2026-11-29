@@ -11,9 +11,7 @@ KERNEL_NAME := cv181x-sodoport
 # source it is built from; "make kernelrelease" cannot be used here because
 # it needs a configured tree (include/config/auto.conf) and this runs before
 # the configuration exists.
-KERNEL_ABI := $(shell sed -n "s/^VERSION = //p" $(CURDIR)/Makefile).\
-	$(shell sed -n "s/^PATCHLEVEL = //p" $(CURDIR)/Makefile).\
-	$(shell sed -n "s/^SUBLEVEL = //p" $(CURDIR)/Makefile)
+KERNEL_ABI := $(shell sed -n "s/^VERSION = //p" $(CURDIR)/Makefile).$(shell sed -n "s/^PATCHLEVEL = //p" $(CURDIR)/Makefile).$(shell sed -n "s/^SUBLEVEL = //p" $(CURDIR)/Makefile)
 ifeq ($(KERNEL_ABI),..)
 $(error KERNEL_ABI could not be derived from $(CURDIR)/Makefile)
 endif
