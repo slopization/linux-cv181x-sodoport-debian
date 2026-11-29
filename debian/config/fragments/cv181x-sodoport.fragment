@@ -80,10 +80,12 @@ CONFIG_DRM=m
 CONFIG_DRM_SSD130X=m
 CONFIG_DRM_SSD130X_I2C=m
 
-# The NanoKVM device port is permanently wired as a USB peripheral.
-CONFIG_USB_DWC2_PERIPHERAL=y
+# This kernel ships to several boards, and the DWC2 port is a host on some
+# of them and a peripheral on others (the NanoKVM/KVM board is peripheral).
+# Compile in dual-role so each board's DTS dr_mode picks the actual role.
+CONFIG_USB_DWC2_DUAL_ROLE=y
 # CONFIG_USB_DWC2_HOST is not set
-# CONFIG_USB_DWC2_DUAL_ROLE is not set
+# CONFIG_USB_DWC2_PERIPHERAL is not set
 
 # ConfigFS functions used to compose KVM gadgets from userspace.
 CONFIG_SOUND=y
