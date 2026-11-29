@@ -15,6 +15,9 @@
 
 CONFIG_ARCH_SOPHGO=y
 CONFIG_ERRATA_THEAD=y
+# The C906 GhostWrite errata workaround is left off to match the verified
+# 7.3.0-cv181x-sodoport build; enabling it changes scheduling behaviour.
+# CONFIG_ERRATA_THEAD_GHOSTWRITE is not set
 
 # CV180x-class systems benefit from CMA for multimedia and DMA-heavy devices.
 CONFIG_CMA=y
@@ -87,7 +90,6 @@ CONFIG_V4L_MEM2MEM_DRIVERS=y
 CONFIG_V4L_TEST_DRIVERS=y
 CONFIG_MEDIA_CONTROLLER=y
 CONFIG_VIDEO_DEV=y
-CONFIG_VIDEO_V4L2=y
 CONFIG_VIDEO_V4L2_SUBDEV_API=y
 CONFIG_VIDEO_VIMC=m
 CONFIG_VIDEOBUF2_CORE=y
