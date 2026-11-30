@@ -66,6 +66,11 @@ override_dh_auto_build-arch:
 override_dh_auto_build-indep:
 	:
 
+# The install-extmod-build step below rebuilds the Kbuild host tools (fixdep,
+# modpost) with CC so they become target binaries for the installed system.
+# The cross clang is not in the build deps (only native clang:amd64 and the
+# cross gcc), so use the cross gcc there; Kbuild's clang --target fallback
+# does not apply because the script sets HOSTCC directly.
 override_dh_auto_install-arch:
 	krel="$$(cat "$(BUILD_DIR)/include/config/kernel.release")"; \
 	test "$$krel" = "$(KERNEL_RELEASE)" || { \
@@ -96,11 +101,6 @@ override_dh_auto_install-arch:
 		cp "$(CURDIR)/$$file" "$$hdst/$$file"; \
 	done; \
 	cd "$(BUILD_DIR)"; \
-	# install-extmod-build rebuilds the Kbuild host tools (fixdep, modpost)
-	# with CC so they become target binaries for the installed system. The
-	# cross clang is not in the build deps (only native clang:amd64 and the
-	# cross gcc), so use the cross gcc here; Kbuild's clang --target fallback
-	# does not apply because the script sets HOSTCC="$CC" directly.
 	CC="$(CROSS_COMPILE)gcc" \
 	HOSTCC=cc \
 	MAKE="$(MAKE)" \
