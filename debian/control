@@ -18,6 +18,7 @@ Build-Depends:
  libclang-dev:amd64,
  libelf-dev:amd64,
  libssl-dev:amd64,
+ libssl-dev:riscv64,
  lld:amd64,
  llvm:amd64,
  openssl:amd64,
