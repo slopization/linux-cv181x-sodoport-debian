@@ -20,7 +20,7 @@ permissions:
 jobs:
   build:
     if: inputs.source-repository == 'slopization/linux-cv181x-sodoport'
-    uses: slopization/debian-ci/.github/workflows/package.yml@v2.0.1
+    uses: slopization/debian-ci/.github/workflows/package.yml@v2.0.2
     with:
       source-repository: ${{ inputs.source-repository }}
       source-sha: ${{ inputs.source-sha }}
