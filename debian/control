@@ -26,7 +26,7 @@ Build-Depends:
  python3:any,
  rsync:amd64,
  rustc:amd64,
- rustc-src:amd64,
+ rust-src:amd64,
  zstd:amd64
 Standards-Version: 4.7.0
 Rules-Requires-Root: no
