@@ -25,8 +25,8 @@ Build-Depends:
  pahole:amd64,
  python3:any,
  rsync:amd64,
- rustc (= 1.85.1+dfsg1-1+deb13u1):amd64,
- rust-src (= 1.85.1+dfsg1-1+deb13u1):all,
+ rustc (>= 1.85.1, << 1.86):amd64,
+ rust-src (>= 1.85.1, << 1.86):all,
  zstd:amd64
 Standards-Version: 4.7.0
 Rules-Requires-Root: no
