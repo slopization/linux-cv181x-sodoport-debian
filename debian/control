@@ -25,8 +25,6 @@ Build-Depends:
  pahole:amd64,
  python3:any,
  rsync:amd64,
- # Pin rustc to the exact dist version: rustc-web (1.96) Provides: rustc and
- # would otherwise be selected over the real rustc (1.85), mismatching rust-src.
  rustc (= 1.85.1+dfsg1-1+deb13u1):amd64,
  rust-src (= 1.85.1+dfsg1-1+deb13u1):all,
  zstd:amd64
