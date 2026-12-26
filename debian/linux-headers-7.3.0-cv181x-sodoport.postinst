@@ -1,0 +1,18 @@
+#!/bin/sh
+set -e
+exec </dev/null >&2
+
+# Derive kernel version from the package name: linux-headers-<version>
+pkgname=$(dpkg-query --showformat='${Package}' linux-headers-7.3.0-cv181x-sodoport 2>/dev/null || echo "linux-headers-7.3.0-cv181x-sodoport")
+version="${pkgname#linux-headers-}"
+
+case "${1:-}" in
+	configure)
+		if [ -d /etc/kernel/header_postinst.d ]; then
+			export DEB_MAINT_PARAMS="$*"
+			run-parts --arg="$version" /etc/kernel/header_postinst.d
+		fi
+		;;
+esac
+
+#DEBHELPER#
