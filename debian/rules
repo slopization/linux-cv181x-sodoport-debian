@@ -112,17 +112,13 @@ override_dh_auto_install-arch:
 			cp "$(BUILD_DIR)/$$file" "$$hdst/$$file"; \
 		fi; \
 	done; \
-	if [ -d "$(BUILD_DIR)/include/config" ]; then \
-		mkdir -p "$$hdst/include/config"; \
-		cp -a "$(BUILD_DIR)/include/config/." "$$hdst/include/config/"; \
+	if [ -d "$(BUILD_DIR)/include" ]; then \
+		mkdir -p "$$hdst/include"; \
+		cp -a "$(BUILD_DIR)/include/." "$$hdst/include/"; \
 	fi; \
-	if [ -d "$(BUILD_DIR)/include/generated" ]; then \
-		mkdir -p "$$hdst/include/generated"; \
-		cp -a "$(BUILD_DIR)/include/generated/." "$$hdst/include/generated/"; \
-	fi; \
-	if [ -d "$(BUILD_DIR)/arch/riscv/include/generated" ]; then \
-		mkdir -p "$$hdst/arch/riscv/include/generated"; \
-		cp -a "$(BUILD_DIR)/arch/riscv/include/generated/." "$$hdst/arch/riscv/include/generated/"; \
+	if [ -d "$(BUILD_DIR)/arch/riscv/include" ]; then \
+		mkdir -p "$$hdst/arch/riscv/include"; \
+		cp -a "$(BUILD_DIR)/arch/riscv/include/." "$$hdst/arch/riscv/include/"; \
 	fi; \
 	if [ -d "$(BUILD_DIR)/rust" ]; then \
 		mkdir -p "$$hdst/rust/bindings" "$$hdst/rust/uapi" "$$hdst/rust/kernel"; \
