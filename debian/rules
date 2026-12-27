@@ -111,16 +111,12 @@ override_dh_auto_install-arch:
 			cp -a "$(BUILD_DIR)/$$file" "$$hdst/$$file"; \
 		fi; \
 	done; \
-	$(CROSS_COMPILE)gcc -o "$$hdst/scripts/basic/fixdep" \
-		-I"$(CURDIR)/include" -I"$(CURDIR)/scripts/basic" \
-		"$(CURDIR)/scripts/basic/fixdep.c"; \
-	mkdir -p "$$hdst/scripts/mod"; \
-	$(CROSS_COMPILE)gcc -o "$$hdst/scripts/mod/modpost" \
-		-I"$(CURDIR)/include" -I"$(CURDIR)/scripts/mod" \
-		"$(CURDIR)/scripts/mod/modpost.c" \
-		"$(CURDIR)/scripts/mod/file2alias.c" \
-		"$(CURDIR)/scripts/mod/sumversion.c" \
-		"$(CURDIR)/scripts/mod/symsearch.c"; \
+	printf 'subdir-y += basic\nhostprogs-always-y += mod/modpost\nmod/modpost-objs := $(addprefix mod/, modpost.o file2alias.o sumversion.o symsearch.o)\n' > "$$hdst/scripts/Kbuild"; \
+	( cd "$$hdst" && \
+		$(MAKE) run-command \
+		KBUILD_RUN_COMMAND='+$(MAKE) HOSTCC="$(CROSS_COMPILE)gcc" VPATH= srcroot=. $(build)=$(realpath --relative-to=. "$$hdst")/scripts' \
+		2>/dev/null || true ); \
+	rm -f "$$hdst/scripts/Kbuild"; \
 	for file in .config Module.symvers System.map; do \
 		if [ -f "$(BUILD_DIR)/$$file" ]; then \
 			cp "$(BUILD_DIR)/$$file" "$$hdst/$$file"; \
@@ -141,6 +137,7 @@ override_dh_auto_install-arch:
 	if [ -d "$(BUILD_DIR)/rust" ]; then \
 		mkdir -p "$$hdst/rust/bindings" "$$hdst/rust/uapi" "$$hdst/rust/kernel"; \
 		cp -a "$(BUILD_DIR)/rust/"*.rmeta "$$hdst/rust/" 2>/dev/null || true; \
+		cp -a "$(BUILD_DIR)/rust/"*.so "$$hdst/rust/" 2>/dev/null || true; \
 		cp -a "$(BUILD_DIR)/rust/bindings/bindings_generated.rs" "$$hdst/rust/bindings/" 2>/dev/null || true; \
 		cp -a "$(BUILD_DIR)/rust/bindings/bindings_helpers_generated.rs" "$$hdst/rust/bindings/" 2>/dev/null || true; \
 		cp -a "$(BUILD_DIR)/rust/uapi/uapi_generated.rs" "$$hdst/rust/uapi/" 2>/dev/null || true; \
