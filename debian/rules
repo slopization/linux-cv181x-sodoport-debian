@@ -125,8 +125,12 @@ override_dh_auto_install-arch:
 		cp -a "$(BUILD_DIR)/arch/riscv/include/generated/." "$$hdst/arch/riscv/include/generated/"; \
 	fi; \
 	if [ -d "$(BUILD_DIR)/rust" ]; then \
-		mkdir -p "$$hdst/rust"; \
-		cp -a "$(BUILD_DIR)/rust/." "$$hdst/rust/"; \
+		mkdir -p "$$hdst/rust/bindings" "$$hdst/rust/uapi" "$$hdst/rust/kernel"; \
+		cp -a "$(BUILD_DIR)/rust/"*.rmeta "$$hdst/rust/" 2>/dev/null || true; \
+		cp -a "$(BUILD_DIR)/rust/bindings/bindings_generated.rs" "$$hdst/rust/bindings/" 2>/dev/null || true; \
+		cp -a "$(BUILD_DIR)/rust/bindings/bindings_helpers_generated.rs" "$$hdst/rust/bindings/" 2>/dev/null || true; \
+		cp -a "$(BUILD_DIR)/rust/uapi/uapi_generated.rs" "$$hdst/rust/uapi/" 2>/dev/null || true; \
+		cp -a "$(BUILD_DIR)/rust/kernel/generated_arch_"*.rs "$$hdst/rust/kernel/" 2>/dev/null || true; \
 	fi; \
 	ln -s "$(HEADER_INSTALL_DIR)" "$(HEADER_DIR)/lib/modules/$$krel/build"; \
 	ln -s "$(HEADER_INSTALL_DIR)" "$(HEADER_DIR)/lib/modules/$$krel/source"
