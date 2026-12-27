@@ -100,25 +100,35 @@ override_dh_auto_install-arch:
 	for file in Makefile Kbuild Kconfig; do \
 		cp "$(CURDIR)/$$file" "$$hdst/$$file"; \
 	done; \
-	cd "$(BUILD_DIR)"; \
-	CC="$(CROSS_COMPILE)gcc" \
-	HOSTCC=cc \
-	MAKE="$(MAKE)" \
-	SRCARCH="$(ARCH)" \
-	srctree="$(CURDIR)" \
-		"$(CURDIR)/scripts/package/install-extmod-build" "$$hdst"; \
+	( cd "$(CURDIR)" && tar -cf - arch/riscv include scripts ) | \
+		tar -C "$$hdst" -xf -; \
+	for file in \
+		scripts/basic/fixdep \
+		scripts/module.lds \
+		scripts/mod/modpost \
+		scripts/sign-file \
+		tools/bpf/resolve_btfids/resolve_btfids; do \
+		if [ -f "$(BUILD_DIR)/$$file" ]; then \
+			mkdir -p "$$hdst/$$(dirname "$$file")"; \
+			cp -a "$(BUILD_DIR)/$$file" "$$hdst/$$file"; \
+		fi; \
+	done; \
 	for file in .config Module.symvers System.map; do \
 		if [ -f "$(BUILD_DIR)/$$file" ]; then \
 			cp "$(BUILD_DIR)/$$file" "$$hdst/$$file"; \
 		fi; \
 	done; \
-	if [ -d "$(BUILD_DIR)/include" ]; then \
-		mkdir -p "$$hdst/include"; \
-		cp -a "$(BUILD_DIR)/include/." "$$hdst/include/"; \
+	if [ -d "$(BUILD_DIR)/include/config" ]; then \
+		mkdir -p "$$hdst/include/config"; \
+		cp -a "$(BUILD_DIR)/include/config/." "$$hdst/include/config/"; \
 	fi; \
-	if [ -d "$(BUILD_DIR)/arch/riscv/include" ]; then \
-		mkdir -p "$$hdst/arch/riscv/include"; \
-		cp -a "$(BUILD_DIR)/arch/riscv/include/." "$$hdst/arch/riscv/include/"; \
+	if [ -d "$(BUILD_DIR)/include/generated" ]; then \
+		mkdir -p "$$hdst/include/generated"; \
+		cp -a "$(BUILD_DIR)/include/generated/." "$$hdst/include/generated/"; \
+	fi; \
+	if [ -d "$(BUILD_DIR)/arch/riscv/include/generated" ]; then \
+		mkdir -p "$$hdst/arch/riscv/include/generated"; \
+		cp -a "$(BUILD_DIR)/arch/riscv/include/generated/." "$$hdst/arch/riscv/include/generated/"; \
 	fi; \
 	if [ -d "$(BUILD_DIR)/rust" ]; then \
 		mkdir -p "$$hdst/rust/bindings" "$$hdst/rust/uapi" "$$hdst/rust/kernel"; \
