@@ -124,6 +124,10 @@ override_dh_auto_install-arch:
 		mkdir -p "$$hdst/arch/riscv/include/generated"; \
 		cp -a "$(BUILD_DIR)/arch/riscv/include/generated/." "$$hdst/arch/riscv/include/generated/"; \
 	fi; \
+	if [ -d "$(BUILD_DIR)/rust" ]; then \
+		mkdir -p "$$hdst/rust"; \
+		cp -a "$(BUILD_DIR)/rust/." "$$hdst/rust/"; \
+	fi; \
 	ln -s "$(HEADER_INSTALL_DIR)" "$(HEADER_DIR)/lib/modules/$$krel/build"; \
 	ln -s "$(HEADER_INSTALL_DIR)" "$(HEADER_DIR)/lib/modules/$$krel/source"
 
