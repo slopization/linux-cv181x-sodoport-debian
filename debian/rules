@@ -103,9 +103,7 @@ override_dh_auto_install-arch:
 	( cd "$(CURDIR)" && tar -cf - arch/riscv include scripts ) | \
 		tar -C "$$hdst" -xf -; \
 	for file in \
-		scripts/basic/fixdep \
 		scripts/module.lds \
-		scripts/mod/modpost \
 		scripts/sign-file \
 		tools/bpf/resolve_btfids/resolve_btfids; do \
 		if [ -f "$(BUILD_DIR)/$$file" ]; then \
@@ -113,6 +111,16 @@ override_dh_auto_install-arch:
 			cp -a "$(BUILD_DIR)/$$file" "$$hdst/$$file"; \
 		fi; \
 	done; \
+	$(CROSS_COMPILE)gcc -o "$$hdst/scripts/basic/fixdep" \
+		-I"$(CURDIR)/include" -I"$(CURDIR)/scripts/basic" \
+		"$(CURDIR)/scripts/basic/fixdep.c"; \
+	mkdir -p "$$hdst/scripts/mod"; \
+	$(CROSS_COMPILE)gcc -o "$$hdst/scripts/mod/modpost" \
+		-I"$(CURDIR)/include" -I"$(CURDIR)/scripts/mod" \
+		"$(CURDIR)/scripts/mod/modpost.c" \
+		"$(CURDIR)/scripts/mod/file2alias.c" \
+		"$(CURDIR)/scripts/mod/sumversion.c" \
+		"$(CURDIR)/scripts/mod/symsearch.c"; \
 	for file in .config Module.symvers System.map; do \
 		if [ -f "$(BUILD_DIR)/$$file" ]; then \
 			cp "$(BUILD_DIR)/$$file" "$$hdst/$$file"; \
