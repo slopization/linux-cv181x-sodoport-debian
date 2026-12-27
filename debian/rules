@@ -167,6 +167,9 @@ override_dh_auto_install-indep:
 override_dh_dwz:
 	:
 
+override_dh_strip:
+	:
+
 override_dh_auto_test:
 	:
 
