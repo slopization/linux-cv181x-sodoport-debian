@@ -164,6 +164,9 @@ override_dh_auto_install-indep:
 		--transform "s,^,$(SOURCE_PACKAGE)-$$version/," \
 		-cJf "$$archive"
 
+override_dh_dwz:
+	:
+
 override_dh_auto_test:
 	:
 
