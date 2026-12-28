@@ -27,19 +27,15 @@ Homepage: https://www.kernel.org/
 
 Package: linux-image-7.4.0-cv181x-sodoport
 Architecture: riscv64
-Depends:
- ${misc:Depends},
- initramfs-tools | linux-initramfs-tool,
- linux-base (>= 4.5)
+Pre-Depends: linux-base (>= 4.12~)
+Depends: kmod, ${misc:Depends}
 Breaks:
  linux-image-cv181x-sodoport (<< 7.0-3)
 Replaces:
  linux-image-cv181x-sodoport (<< 7.0-3)
 Description: Linux kernel image 7.4.0 for the cv181x-sodoport flavour
- Builds an upstream Linux kernel image package for the Milk-V Duo 256M using
- the cv181x-sodoport flavour name. The package installs the versioned kernel
- image under /boot, board device trees under /usr/lib/linux-image-<version>/,
- and kernel modules under /lib/modules/<version>.
+ The Linux kernel 7.4.0 and modules for use on the Milk-V Duo 256M
+ (SG2002 / NanoKVM PCIe) using the cv181x-sodoport flavour name.
 
 Package: linux-image-cv181x-sodoport
 Architecture: riscv64
@@ -52,11 +48,17 @@ Description: Meta-package for the cv181x-sodoport kernel
 
 Package: linux-headers-7.4.0-cv181x-sodoport
 Architecture: riscv64
-Depends: ${misc:Depends}, ${perl:Depends}, ${shlibs:Depends}
-Description: Linux kernel headers 7.4.0 for the cv181x-sodoport flavour
- Installs a prepared kernel header tree under
- /usr/src/linux-headers-7.4.0-cv181x-sodoport for out-of-tree module builds,
- along with the conventional /lib/modules/<version>/build and source symlinks.
+Depends:
+ linux-base (>= 4.12~),
+ linux-image-7.4.0-cv181x-sodoport (= ${binary:Version}),
+ ${misc:Depends}
+Description: Header files for Linux 7.4.0-cv181x-sodoport
+ This package provides the architecture-specific kernel header files
+ for Linux kernel 7.4.0-cv181x-sodoport, generally used for building
+ out-of-tree kernel modules. These files are going to be installed into
+ /usr/src/linux-headers-7.4.0-cv181x-sodoport, and can be used for building
+ modules that load into the kernel provided by the
+ linux-image-7.4.0-cv181x-sodoport package.
 
 Package: linux-headers-cv181x-sodoport
 Architecture: riscv64
