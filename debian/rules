@@ -31,17 +31,7 @@ HEADER_INSTALL_DIR := /usr/src/$(HEADER_PACKAGE)
 SOURCE_INSTALL_DIR := /usr/src
 SOURCE_VERSION := $(shell dpkg-parsechangelog --show-field Version | sed 's/-[^-]*$$//')
 KERNEL_CONFIG := $(CURDIR)/debian/config/$(KERNEL_NAME).config
-# Rust on riscv is only available when the kernel is compiled with clang
-# (arch/riscv/Kconfig: select HAVE_RUST if CC_IS_CLANG), so the whole
-# build uses LLVM.
-#
-# LLVM_IAS=0 is required, not cosmetic: with the integrated assembler
-# riscv modules get R_RISCV_ALIGN relocations because -Wa,-mno-relax is
-# ignored, and the module loader rejects them -- that breaks xor.ko and
-# with it btrfs, so the root filesystem fails to mount. Assembling with
-# GNU binutils via CROSS_COMPILE avoids that.
-LLVM_FLAGS := LLVM=1 LLVM_IAS=0
-KMAKE = $(MAKE) O="$(BUILD_DIR)" ARCH="$(ARCH)" CROSS_COMPILE="$(CROSS_COMPILE)" $(LLVM_FLAGS)
+KMAKE = $(MAKE) O="$(BUILD_DIR)" ARCH="$(ARCH)" CROSS_COMPILE="$(CROSS_COMPILE)"
 
 %:
 	dh $@
@@ -66,11 +56,6 @@ override_dh_auto_build-arch:
 override_dh_auto_build-indep:
 	:
 
-# The install-extmod-build step below rebuilds the Kbuild host tools (fixdep,
-# modpost) with CC so they become target binaries for the installed system.
-# The cross clang is not in the build deps (only native clang:amd64 and the
-# cross gcc), so use the cross gcc there; Kbuild's clang --target fallback
-# does not apply because the script sets HOSTCC directly.
 override_dh_auto_install-arch:
 	krel="$$(cat "$(BUILD_DIR)/include/config/kernel.release")"; \
 	test "$$krel" = "$(KERNEL_RELEASE)" || { \
@@ -133,15 +118,6 @@ override_dh_auto_install-arch:
 	if [ -d "$(BUILD_DIR)/arch/riscv/include/generated" ]; then \
 		mkdir -p "$$hdst/arch/riscv/include/generated"; \
 		cp -a "$(BUILD_DIR)/arch/riscv/include/generated/." "$$hdst/arch/riscv/include/generated/"; \
-	fi; \
-	if [ -d "$(BUILD_DIR)/rust" ]; then \
-		mkdir -p "$$hdst/rust/bindings" "$$hdst/rust/uapi" "$$hdst/rust/kernel"; \
-		cp -a "$(BUILD_DIR)/rust/"*.rmeta "$$hdst/rust/" 2>/dev/null || true; \
-		cp -a "$(BUILD_DIR)/rust/"*.so "$$hdst/rust/" 2>/dev/null || true; \
-		cp -a "$(BUILD_DIR)/rust/bindings/bindings_generated.rs" "$$hdst/rust/bindings/" 2>/dev/null || true; \
-		cp -a "$(BUILD_DIR)/rust/bindings/bindings_helpers_generated.rs" "$$hdst/rust/bindings/" 2>/dev/null || true; \
-		cp -a "$(BUILD_DIR)/rust/uapi/uapi_generated.rs" "$$hdst/rust/uapi/" 2>/dev/null || true; \
-		cp -a "$(BUILD_DIR)/rust/kernel/generated_arch_"*.rs "$$hdst/rust/kernel/" 2>/dev/null || true; \
 	fi; \
 	ln -s "$(HEADER_INSTALL_DIR)" "$(HEADER_DIR)/lib/modules/$$krel/build"; \
 	ln -s "$(HEADER_INSTALL_DIR)" "$(HEADER_DIR)/lib/modules/$$krel/source"

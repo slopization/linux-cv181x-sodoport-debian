@@ -1,7 +1,7 @@
 # Debian-wide common config for the cv181x-sodoport kernel.
 #
-# Source of truth: the verified 7.3.0-cv181x-sodoport-spacc build
-# (/boot/config-7.3.0-cv181x-sodoport-spacc). This fragment carries every
+# Source of truth: the verified 7.4.0-cv181x-sodoport-spacc build
+# (/boot/config-7.4.0-cv181x-sodoport-spacc). This fragment carries every
 # option that build enables which the SoC base + initramfs + SoC + flavour
 # fragments do not, so that update-config.sh reproduces the verified kernel.
 #
@@ -384,14 +384,6 @@ CONFIG_RAID6_PQ_BENCHMARK=y
 CONFIG_RAID6_PQ=m
 CONFIG_RISCV_IOMMU=y
 CONFIG_RPCSEC_GSS_KRB5=m
-CONFIG_RUSTC_HAS_FILE_AS_C_STR=y
-CONFIG_RUSTC_HAS_FILE_WITH_NUL=y
-CONFIG_RUSTC_HAS_SPAN_FILE=y
-CONFIG_RUSTC_HAS_SUSPICIOUS_RUNTIME_SYMBOL_DEFINITIONS=y
-CONFIG_RUSTC_HAS_UNNECESSARY_TRANSMUTES=y
-CONFIG_RUST_IS_AVAILABLE=y
-CONFIG_RUST_OVERFLOW_CHECKS=y
-CONFIG_RUST=y
 CONFIG_SCHED_INFO=y
 CONFIG_SCSI_VIRTIO=m
 CONFIG_SECURITY_LOCKDOWN_LSM=y
