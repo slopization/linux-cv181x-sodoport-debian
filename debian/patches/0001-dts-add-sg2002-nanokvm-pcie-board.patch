@@ -6,7 +6,9 @@ Description: dts: add the SG2002 NanoKVM PCIe board with OLED and Wave420L
  kernel source commits; only board enablement is carried here, as the board
  patches are kept separate from the driver series.
 Forwarded: not-needed
-Last-Update: 2026-11-05
+Last-Update: 2026-12-28
+diff --git a/arch/riscv/boot/dts/sophgo/Makefile b/arch/riscv/boot/dts/sophgo/Makefile
+index 49639cb088..d86b422c8b 100644
 --- a/arch/riscv/boot/dts/sophgo/Makefile
 +++ b/arch/riscv/boot/dts/sophgo/Makefile
 @@ -4,6 +4,7 @@ dtb-$(CONFIG_ARCH_SOPHGO) += cv1812h-huashan-pi.dtb
@@ -14,10 +16,12 @@ Last-Update: 2026-11-05
  dtb-$(CONFIG_ARCH_SOPHGO) += sg2002-licheerv-nano-b.dtb
  dtb-$(CONFIG_ARCH_SOPHGO) += sg2002-milkv-duo256m.dtb
 +dtb-$(CONFIG_ARCH_SOPHGO) += sg2002-nanokvm-pcie.dtb
- dtb-$(CONFIG_ARCH_SOPHGO) += sg2042-milkv-pioneer.dtb
- dtb-$(CONFIG_ARCH_SOPHGO) += sg2042-evb-v1.dtb
- dtb-$(CONFIG_ARCH_SOPHGO) += sg2042-evb-v2.dtb
+ sg2002-milkv-duo256m-eth-dtbs := sg2002-milkv-duo256m.dtb sg2002-milkv-duo256m-eth.dtbo
+ dtb-$(CONFIG_ARCH_SOPHGO) += sg2002-milkv-duo256m-eth.dtb
+ dtb-$(CONFIG_ARCH_SOPHGO) += sg2002-milkv-duo256m-eth.dtbo
+diff --git a/arch/riscv/boot/dts/sophgo/sg2002-nanokvm-pcie.dts b/arch/riscv/boot/dts/sophgo/sg2002-nanokvm-pcie.dts
 new file mode 100644
+index 0000000000..147b4ff8f9
 --- /dev/null
 +++ b/arch/riscv/boot/dts/sophgo/sg2002-nanokvm-pcie.dts
 @@ -0,0 +1,284 @@
