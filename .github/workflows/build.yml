@@ -27,6 +27,6 @@ jobs:
       source-tag: ${{ inputs.source-tag }}
       recipe-repository: ${{ github.repository }}
       # Immutable packaging commit, deliberately preceding caller-only changes.
-      recipe-sha: 7abeacb40f9432b2221327f9f0b09b3654569fa0
+      recipe-sha: c0cce6c4f185198b18bad0b1ca8a23b994638747
       suite: trixie
       host-arch: riscv64
