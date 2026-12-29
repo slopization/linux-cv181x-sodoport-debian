@@ -32,7 +32,7 @@ SOURCE_DIR := $(CURDIR)/debian/$(SOURCE_PACKAGE)
 KBUILD_INSTALL_DIR := /usr/lib/$(KBUILD_PACKAGE)
 HEADER_INSTALL_DIR := /usr/src/$(HEADER_PACKAGE)
 SOURCE_INSTALL_DIR := /usr/src
-SOURCE_VERSION := $(shell dpkg-parsechangelog --show-field Version | sed 's/-[^-]*$$//')
+SOURCE_VERSION := $(shell dpkg-parsechangelog --show-field Version | sed -E 's/^[0-9]+://; s/-[^-]*$$//')
 KERNEL_CONFIG := $(CURDIR)/debian/config/$(KERNEL_NAME).config
 KMAKE = $(MAKE) O="$(BUILD_DIR)" ARCH="$(ARCH)" CROSS_COMPILE="$(CROSS_COMPILE)"
 
