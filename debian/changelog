@@ -1,3 +1,11 @@
+linux-cv181x-sodoport (7.4-2) trixie; urgency=medium
+
+  * Ship working riscv64 fixdep and modpost in the headers package; the
+    run-command rebuild hack expanded to an empty target and silently
+    did nothing, breaking all out-of-tree module builds.
+
+ -- Packaging Maintainer <maintainer@example.com>  Mon, 29 Dec 2026 23:10:00 +0900
+
 linux-cv181x-sodoport (7.4-1) trixie; urgency=medium
 
   * Rebase cv181x source onto Linux 7.4.

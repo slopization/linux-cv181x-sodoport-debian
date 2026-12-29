@@ -51,7 +51,7 @@ override_dh_auto_configure-indep:
 
 override_dh_auto_build-arch:
 	$(KMAKE) -j$$(nproc) Image dtbs modules
-	$(KMAKE) modules_prepare
+	$(KMAKE) modules_prepare scripts
 
 override_dh_auto_build-indep:
 	:
@@ -96,12 +96,22 @@ override_dh_auto_install-arch:
 			cp -a "$(BUILD_DIR)/$$file" "$$hdst/$$file"; \
 		fi; \
 	done; \
-	printf 'subdir-y += basic\nhostprogs-always-y += mod/modpost\nmod/modpost-objs := $(addprefix mod/, modpost.o file2alias.o sumversion.o symsearch.o)\n' > "$$hdst/scripts/Kbuild"; \
-	( cd "$$hdst" && \
-		$(MAKE) run-command \
-		KBUILD_RUN_COMMAND='+$(MAKE) HOSTCC="$(CROSS_COMPILE)gcc" VPATH= srcroot=. $(build)=$(realpath --relative-to=. "$$hdst")/scripts' \
-		2>/dev/null || true ); \
-	rm -f "$$hdst/scripts/Kbuild"; \
+	for file in scripts/mod/devicetable-offsets.h scripts/mod/elfconfig.h; do \
+		if [ -f "$(BUILD_DIR)/$$file" ]; then \
+			cp "$(BUILD_DIR)/$$file" "$$hdst/$$file"; \
+		fi; \
+	done; \
+	$(CROSS_COMPILE)gcc -std=gnu11 -O2 -Wall -s -o "$$hdst/scripts/basic/fixdep" \
+		-I"$(CURDIR)/scripts/include" \
+		"$(CURDIR)/scripts/basic/fixdep.c"; \
+	$(CROSS_COMPILE)gcc -std=gnu11 -O2 -Wall -s -o "$$hdst/scripts/mod/modpost" \
+		-I"$$hdst/scripts/mod" \
+		-I"$(CURDIR)/scripts/include" \
+		-I"$(CURDIR)/scripts/mod" \
+		"$(CURDIR)/scripts/mod/modpost.c" \
+		"$(CURDIR)/scripts/mod/file2alias.c" \
+		"$(CURDIR)/scripts/mod/sumversion.c" \
+		"$(CURDIR)/scripts/mod/symsearch.c"; \
 	for file in .config Module.symvers System.map; do \
 		if [ -f "$(BUILD_DIR)/$$file" ]; then \
 			cp "$(BUILD_DIR)/$$file" "$$hdst/$$file"; \
