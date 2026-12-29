@@ -46,11 +46,20 @@ Description: Meta-package for the cv181x-sodoport kernel
  Depends on the current versioned cv181x-sodoport kernel package so systems
  can track the latest packaged kernel through normal Debian upgrades.
 
+Package: linux-kbuild-7.4.0
+Architecture: riscv64
+Depends: ${misc:Depends}
+Multi-Arch: foreign
+Description: Kbuild infrastructure for Linux 7.4.0
+ This package provides the kbuild infrastructure for the headers packages
+ for Linux kernel version 7.4.0.
+
 Package: linux-headers-7.4.0-cv181x-sodoport
 Architecture: riscv64
 Depends:
  linux-base (>= 4.12~),
  linux-image-7.4.0-cv181x-sodoport (= ${binary:Version}),
+ linux-kbuild-7.4.0 (= ${binary:Version}),
  ${misc:Depends}
 Description: Header files for Linux 7.4.0-cv181x-sodoport
  This package provides the architecture-specific kernel header files

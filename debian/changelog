@@ -1,8 +1,14 @@
 linux-cv181x-sodoport (7.4-2) trixie; urgency=medium
 
-  * Ship working riscv64 fixdep and modpost in the headers package; the
-    run-command rebuild hack expanded to an empty target and silently
-    did nothing, breaking all out-of-tree module builds.
+  * Split the kbuild infrastructure into linux-kbuild-7.4.0, as official
+    Debian does, and point the headers' scripts directory at it. The
+    run-command rebuild was broken: $(build) and $(realpath) expand to
+    empty in the debian/rules context, so KBUILD_RUN_COMMAND became
+    'make ... =/scripts', which failed silently behind '|| true'.
+  * Ship cross-built fixdep and modpost binaries in that package so
+    out-of-tree module builds work on the board.
+  * Keep the headers package self-contained otherwise (no common split),
+    with /usr/lib/modules/<version>/build and source pointing at it.
 
  -- Packaging Maintainer <maintainer@example.com>  Mon, 29 Dec 2026 23:10:00 +0900
 

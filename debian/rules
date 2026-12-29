@@ -18,15 +18,18 @@ endif
 KERNEL_RELEASE := $(KERNEL_ABI)-$(KERNEL_NAME)
 IMAGE_PACKAGE := linux-image-$(KERNEL_RELEASE)
 META_PACKAGE := linux-image-$(KERNEL_NAME)
+KBUILD_PACKAGE := linux-kbuild-$(KERNEL_ABI)
 HEADER_PACKAGE := linux-headers-$(KERNEL_RELEASE)
 HEADER_META_PACKAGE := linux-headers-$(KERNEL_NAME)
 SOURCE_PACKAGE := linux-source-$(KERNEL_NAME)
 BUILD_DIR := $(CURDIR)/debian/build
 IMAGE_DIR := $(CURDIR)/debian/$(IMAGE_PACKAGE)
 META_DIR := $(CURDIR)/debian/$(META_PACKAGE)
+KBUILD_DIR := $(CURDIR)/debian/$(KBUILD_PACKAGE)
 HEADER_DIR := $(CURDIR)/debian/$(HEADER_PACKAGE)
 HEADER_META_DIR := $(CURDIR)/debian/$(HEADER_META_PACKAGE)
 SOURCE_DIR := $(CURDIR)/debian/$(SOURCE_PACKAGE)
+KBUILD_INSTALL_DIR := /usr/lib/$(KBUILD_PACKAGE)
 HEADER_INSTALL_DIR := /usr/src/$(HEADER_PACKAGE)
 SOURCE_INSTALL_DIR := /usr/src
 SOURCE_VERSION := $(shell dpkg-parsechangelog --show-field Version | sed 's/-[^-]*$$//')
@@ -41,7 +44,7 @@ override_dh_auto_configure-arch:
 		echo "Missing $(KERNEL_CONFIG). Add the board kernel config before building." >&2; \
 		exit 1; \
 	}
-	rm -rf "$(BUILD_DIR)" "$(IMAGE_DIR)" "$(META_DIR)" "$(HEADER_DIR)" "$(HEADER_META_DIR)"
+	rm -rf "$(BUILD_DIR)" "$(IMAGE_DIR)" "$(META_DIR)" "$(KBUILD_DIR)" "$(HEADER_DIR)" "$(HEADER_META_DIR)"
 	mkdir -p "$(BUILD_DIR)"
 	cp "$(KERNEL_CONFIG)" "$(BUILD_DIR)/.config"
 	$(KMAKE) olddefconfig
@@ -64,7 +67,7 @@ override_dh_auto_install-arch:
 	}; \
 	kdata="$(IMAGE_DIR)/usr/lib/$(IMAGE_PACKAGE)"; \
 	hdst="$(HEADER_DIR)$(HEADER_INSTALL_DIR)"; \
-	mkdir -p "$(IMAGE_DIR)/boot" "$$kdata" "$$hdst" "$(HEADER_DIR)/lib/modules/$$krel"; \
+	mkdir -p "$(IMAGE_DIR)/boot" "$$kdata" "$$hdst" "$(HEADER_DIR)/usr/lib/modules/$$krel"; \
 	cp "$(BUILD_DIR)/arch/riscv/boot/Image" "$(IMAGE_DIR)/boot/vmlinuz-$$krel"; \
 	cp "$(BUILD_DIR)/System.map" "$(IMAGE_DIR)/boot/System.map-$$krel"; \
 	cp "$(BUILD_DIR)/.config" "$(IMAGE_DIR)/boot/config-$$krel"; \
@@ -85,33 +88,29 @@ override_dh_auto_install-arch:
 	for file in Makefile Kbuild Kconfig; do \
 		cp "$(CURDIR)/$$file" "$$hdst/$$file"; \
 	done; \
-	( cd "$(CURDIR)" && tar -cf - arch/riscv include scripts ) | \
+	( cd "$(CURDIR)" && tar -cf - arch/riscv include ) | \
 		tar -C "$$hdst" -xf -; \
-	for file in \
-		scripts/module.lds \
-		scripts/sign-file \
-		tools/bpf/resolve_btfids/resolve_btfids; do \
+	kdir="$(KBUILD_DIR)$(KBUILD_INSTALL_DIR)"; \
+	mkdir -p "$$kdir"; \
+	( cd "$(CURDIR)" && tar -cf - scripts ) | \
+		tar -C "$$kdir" -xf -; \
+	for file in scripts/module.lds scripts/mod/devicetable-offsets.h scripts/mod/elfconfig.h; do \
 		if [ -f "$(BUILD_DIR)/$$file" ]; then \
-			mkdir -p "$$hdst/$$(dirname "$$file")"; \
-			cp -a "$(BUILD_DIR)/$$file" "$$hdst/$$file"; \
+			cp "$(BUILD_DIR)/$$file" "$$kdir/$$file"; \
 		fi; \
 	done; \
-	for file in scripts/mod/devicetable-offsets.h scripts/mod/elfconfig.h; do \
-		if [ -f "$(BUILD_DIR)/$$file" ]; then \
-			cp "$(BUILD_DIR)/$$file" "$$hdst/$$file"; \
-		fi; \
-	done; \
-	$(CROSS_COMPILE)gcc -std=gnu11 -O2 -Wall -s -o "$$hdst/scripts/basic/fixdep" \
+	$(CROSS_COMPILE)gcc -std=gnu11 -O2 -Wall -s -o "$$kdir/scripts/basic/fixdep" \
 		-I"$(CURDIR)/scripts/include" \
 		"$(CURDIR)/scripts/basic/fixdep.c"; \
-	$(CROSS_COMPILE)gcc -std=gnu11 -O2 -Wall -s -o "$$hdst/scripts/mod/modpost" \
-		-I"$$hdst/scripts/mod" \
+	$(CROSS_COMPILE)gcc -std=gnu11 -O2 -Wall -s -o "$$kdir/scripts/mod/modpost" \
+		-I"$$kdir/scripts/mod" \
 		-I"$(CURDIR)/scripts/include" \
 		-I"$(CURDIR)/scripts/mod" \
 		"$(CURDIR)/scripts/mod/modpost.c" \
 		"$(CURDIR)/scripts/mod/file2alias.c" \
 		"$(CURDIR)/scripts/mod/sumversion.c" \
 		"$(CURDIR)/scripts/mod/symsearch.c"; \
+	ln -s "../../lib/$(KBUILD_PACKAGE)/scripts" "$$hdst/scripts"; \
 	for file in .config Module.symvers System.map; do \
 		if [ -f "$(BUILD_DIR)/$$file" ]; then \
 			cp "$(BUILD_DIR)/$$file" "$$hdst/$$file"; \
@@ -129,8 +128,8 @@ override_dh_auto_install-arch:
 		mkdir -p "$$hdst/arch/riscv/include/generated"; \
 		cp -a "$(BUILD_DIR)/arch/riscv/include/generated/." "$$hdst/arch/riscv/include/generated/"; \
 	fi; \
-	ln -s "$(HEADER_INSTALL_DIR)" "$(HEADER_DIR)/lib/modules/$$krel/build"; \
-	ln -s "$(HEADER_INSTALL_DIR)" "$(HEADER_DIR)/lib/modules/$$krel/source"
+	ln -s "$(HEADER_INSTALL_DIR)" "$(HEADER_DIR)/usr/lib/modules/$$krel/build"; \
+	ln -s "$(HEADER_INSTALL_DIR)" "$(HEADER_DIR)/usr/lib/modules/$$krel/source"
 
 override_dh_auto_install-indep:
 	version="$(SOURCE_VERSION)"; \
@@ -140,7 +139,7 @@ override_dh_auto_install-indep:
 	find "$(CURDIR)" \
 		\( -path "$(CURDIR)/.git" -o -path "$(CURDIR)/.pc" -o -path "$(BUILD_DIR)" -o \
 		   -path "$(CURDIR)/debian/.debhelper" -o -path "$(IMAGE_DIR)" -o \
-		   -path "$(META_DIR)" -o -path "$(HEADER_DIR)" -o \
+		   -path "$(META_DIR)" -o -path "$(KBUILD_DIR)" -o -path "$(HEADER_DIR)" -o \
 		   -path "$(HEADER_META_DIR)" -o -path "$(SOURCE_DIR)" \) -prune -o \
 		\( -type f -o -type l \) \
 		! -name '*.substvars' \
@@ -165,4 +164,4 @@ override_dh_auto_test:
 	:
 
 override_dh_auto_clean:
-	rm -rf "$(BUILD_DIR)" "$(IMAGE_DIR)" "$(META_DIR)" "$(HEADER_DIR)" "$(HEADER_META_DIR)" "$(SOURCE_DIR)"
+	rm -rf "$(BUILD_DIR)" "$(IMAGE_DIR)" "$(META_DIR)" "$(KBUILD_DIR)" "$(HEADER_DIR)" "$(HEADER_META_DIR)" "$(SOURCE_DIR)"
